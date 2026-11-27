@@ -4,8 +4,7 @@ import CardContent from "@mui/material/CardContent"
 import Container from "@mui/material/Container"
 import CssBaseline from "@mui/material/CssBaseline"
 import Link from "@mui/material/Link"
-import MenuItem from "@mui/material/MenuItem"
-import TextField from "@mui/material/TextField"
+import Typography from "@mui/material/Typography"
 import Stack from "@mui/material/Stack"
 import Step from "@mui/material/Step"
 import StepLabel from "@mui/material/StepLabel"
@@ -16,17 +15,18 @@ import VerificationStatus from "./components/VerificationStatus"
 import type { Stage } from "./components/VerificationStatus"
 import theme from "./theme"
 
-const steps = ["安全检查", "确认账号", "正在验证", "完成"]
+const steps = ["安全检查", "Telegram", "GitHub", "浏览器", "工作量证明", "完成"]
 
-export default function VerificationPage({ stage, activeStep, progress, error, retryable, legalLinks, onStageChange, onProgressChange, onContinue, onRetry }: {
+export default function VerificationPage({ stage, activeStep, progress, error, retryable, working, userID, groupName, legalLinks, onContinue, onRetry }: {
     stage: Stage
     activeStep: number
     progress: number
     error: string
     retryable: boolean
+    working: boolean
+    userID?: string
+    groupName?: string
     legalLinks: { name: string, url: string }[]
-    onStageChange: (stage: Stage) => void
-    onProgressChange: (progress: number) => void
     onContinue: () => void
     onRetry: () => void
 }) {
@@ -48,7 +48,12 @@ export default function VerificationPage({ stage, activeStep, progress, error, r
                     <Stack spacing={3}>
                         <Card elevation={0} sx={{ border: 0 }}>
                             <CardContent sx={{ p: { xs: 2.5, sm: 4 }, "&:last-child": { pb: { xs: 2.5, sm: 4 } } }}>
-                                <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 4 }}>
+                                {userID && (
+                                    <Typography sx={{ mb: 3, textAlign: "center" }}>
+                                        <Link href={`tg://user?id=${userID}`}>{userID}</Link> 正在申请加入 {groupName}
+                                    </Typography>
+                                )}
+                                <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 4, "& .MuiStepLabel-label": { fontSize: { xs: "0.625rem", sm: "0.75rem" } }, "& .MuiStep-root": { px: 0.5 } }}>
                                     {steps.map(label => (
                                         <Step key={label} completed={stage === "done" || steps.indexOf(label) < activeStep}>
                                             <StepLabel>{label}</StepLabel>
@@ -61,29 +66,12 @@ export default function VerificationPage({ stage, activeStep, progress, error, r
                                     progress={progress}
                                     error={error}
                                     retryable={retryable}
+                                    working={working}
                                     onContinue={onContinue}
                                     onRetry={onRetry}
-                                    onProgressChange={onProgressChange}
                                 />
                             </CardContent>
                         </Card>
-
-                        <TextField
-                            select
-                            label="界面状态"
-                            value={stage}
-                            onChange={event => onStageChange(event.target.value as Stage)}
-                            size="small"
-                        >
-                            <MenuItem value="loading">加载</MenuItem>
-                            <MenuItem value="turnstile">安全检查</MenuItem>
-                            <MenuItem value="telegram">确认账号</MenuItem>
-                            <MenuItem value="fingerprint">等待验证</MenuItem>
-                            <MenuItem value="pow">验证进度</MenuItem>
-                            <MenuItem value="submitting">提交中</MenuItem>
-                            <MenuItem value="done">完成</MenuItem>
-                            <MenuItem value="error">错误</MenuItem>
-                        </TextField>
 
                         {legalLinks.length > 0 && (
                             <Stack direction="row" spacing={2} sx={{ justifyContent: "center", flexWrap: "wrap" }}>

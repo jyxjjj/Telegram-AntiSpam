@@ -4,21 +4,20 @@ import Button from "@mui/material/Button"
 import CircularProgress from "@mui/material/CircularProgress"
 import LinearProgress from "@mui/material/LinearProgress"
 import Stack from "@mui/material/Stack"
-import Slider from "@mui/material/Slider"
 import Typography from "@mui/material/Typography"
 
 import SafetyCheck from "./SafetyCheck"
 
-export type Stage = "loading" | "turnstile" | "telegram" | "fingerprint" | "pow" | "submitting" | "done" | "error"
+export type Stage = "loading" | "turnstile" | "telegram" | "github" | "fingerprint" | "pow" | "submitting" | "done" | "error"
 
-export default function VerificationStatus({ stage, progress, error, retryable, onContinue, onRetry, onProgressChange }: {
+export default function VerificationStatus({ stage, progress, error, retryable, working, onContinue, onRetry }: {
     stage: Stage
     progress: number
     error: string
     retryable: boolean
+    working: boolean
     onContinue: () => void
     onRetry: () => void
-    onProgressChange: (progress: number) => void
 }) {
     return (
         <>
@@ -26,32 +25,35 @@ export default function VerificationStatus({ stage, progress, error, retryable, 
 
             {stage === "turnstile" && (
                 <Stack spacing={3} sx={{ alignItems: "center" }}>
-                    <SectionTitle title="安全检查" detail="请完成下方检查以继续。" />
-                    <SafetyCheck onContinue={onContinue} />
+                    <SectionTitle title="安全检查" detail="测试阶段，勾选后继续。" />
+                    <SafetyCheck onContinue={onContinue} working={working} />
                 </Stack>
             )}
 
             {stage === "telegram" && (
                 <Stack spacing={3} sx={{ alignItems: "center" }}>
-                    <SectionTitle title="确认账号" detail="请使用加入群聊的账号继续。" />
-                    <Button variant="contained" color="secondary" size="large" onClick={onContinue}>
-                        确认账号
+                    <SectionTitle title="Telegram OAuth" detail="测试阶段，点击后直接通过。" />
+                    <Button variant="contained" color="secondary" size="large" disabled={working} onClick={onContinue}>
+                        Telegram OAuth
                     </Button>
                 </Stack>
             )}
 
-            {stage === "fingerprint" && <Busy title="正在验证" detail="请稍候，不要关闭页面。" />}
+            {stage === "github" && (
+                <Stack spacing={3} sx={{ alignItems: "center" }}>
+                    <SectionTitle title="GitHub OAuth" detail="测试阶段，点击后直接通过。" />
+                    <Button variant="contained" color="secondary" size="large" disabled={working} onClick={onContinue}>
+                        GitHub OAuth
+                    </Button>
+                </Stack>
+            )}
+
+            {stage === "fingerprint" && <Busy title="正在检查浏览器" detail="请稍候，不要关闭页面。" />}
 
             {stage === "pow" && (
                 <Stack spacing={2}>
-                    <SectionTitle title="正在验证" detail="请稍候，不要关闭页面。" />
+                    <SectionTitle title="正在计算工作量证明" detail="请稍候，不要关闭页面。" />
                     <LinearProgress variant="determinate" value={progress} />
-                    <Slider
-                        aria-label="验证进度"
-                        value={progress}
-                        step={0.1}
-                        onChange={(_, value) => onProgressChange(value)}
-                    />
                     <Typography variant="body2" color="text.secondary" sx={{ textAlign: "right" }}>{progress.toFixed(1)}%</Typography>
                 </Stack>
             )}
@@ -61,7 +63,7 @@ export default function VerificationStatus({ stage, progress, error, retryable, 
             {stage === "done" && (
                 <Alert severity="success" variant="outlined">
                     <AlertTitle>验证完成</AlertTitle>
-                    现在可以关闭此页面。
+                    您的入群申请已通过，现在可以关闭此页面。
                 </Alert>
             )}
 

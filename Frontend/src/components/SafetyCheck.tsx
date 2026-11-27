@@ -5,7 +5,7 @@ import FormControlLabel from "@mui/material/FormControlLabel"
 import Stack from "@mui/material/Stack"
 import { useState } from "react"
 
-export default function SafetyCheck({ onContinue }: { onContinue: () => void }) {
+export default function SafetyCheck({ onContinue, working }: { onContinue: () => void, working: boolean }) {
     const [checked, setChecked] = useState(false)
 
     return (
@@ -15,7 +15,7 @@ export default function SafetyCheck({ onContinue }: { onContinue: () => void }) 
                     control={<Checkbox checked={checked} onChange={event => setChecked(event.target.checked)} />}
                     label="我是真人"
                 />
-                <Button disabled={!checked} onClick={onContinue}>继续</Button>
+                <Button disabled={!checked || working} onClick={onContinue}>继续</Button>
             </Stack>
         </Box>
     )
